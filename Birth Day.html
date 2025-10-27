@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎉 Happy Birthday</title>
+<style>
+body {
+  margin: 0; overflow: hidden; text-align: center;
+  background: radial-gradient(circle at top, #231942, #0b0f1f);
+  color: #fff; font-family: Arial, sans-serif;
+}
+h1 {margin-top: 30px; font-size: 2.2em;}
+.cake {
+  position: relative; margin: 80px auto; width: 200px; height: 140px;
+  background: linear-gradient(180deg, #ff9bcf, #ff7cbf);
+  border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.layer {position: absolute; top: -16px; left: 10%; width: 80%; height: 18px;
+  background: #ffc6e6; border-radius: 10px;}
+.candles {display: flex; justify-content: center; gap: 20px; position: absolute; top: -50px; width: 100%;}
+.candle {width: 10px; height: 40px; background: repeating-linear-gradient(90deg,#fff 0 5px,#ffd2ea 5px 10px); border-radius: 5px; position: relative;}
+.flame {width: 18px; height: 24px; background: radial-gradient(circle at 50% 35%, #fff7ae 0 35%, #ff9f1a 70%);
+  border-radius: 50%; position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+  animation: flicker 0.8s infinite ease-in-out;}
+@keyframes flicker {0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.1);}}
+.heart {position:absolute;width:16px;height:16px;transform:rotate(45deg);
+ background:#ff6ec7;animation:float 6s linear infinite;opacity:.8;}
+.heart:before,.heart:after{content:"";position:absolute;width:16px;height:16px;
+background:#ff6ec7;border-radius:50%;}
+.heart:before{left:-8px}.heart:after{top:-8px}
+@keyframes float {0%{transform:translateY(0) rotate(45deg);opacity:1}
+100%{transform:translateY(-100vh) rotate(45deg);opacity:0}}
+button {
+  margin:10px; padding:10px 18px; border:none; border-radius:20px; font-weight:700;
+  cursor:pointer; background:#ff6ec7; color:#111; box-shadow:0 4px 10px rgba(255,0,120,.4);
+}
+canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<h1>🎂 Happy Birthday! 🎉</h1>
+<div class="cake">
+  <div class="layer"></div>
+  <div class="candles">
+    <div class="candle"><div class="flame"></div></div>
+    <div class="candle"><div class="flame"></div></div>
+    <div class="candle"><div class="flame"></div></div>
+  </div>
+</div>
+<button id="blastBtn">Blast 🎊</button>
+<div id="hearts"></div>
+
+<script>
+// Confetti
+const cvs=document.getElementById("confetti"),ctx=cvs.getContext("2d");
+function fit(){cvs.width=innerWidth;cvs.height=innerHeight;}fit();onresize=fit;
+let confetti=[];const g=0.18;
+function rand(a,b){return Math.random()*(b-a)+a}
+function blast(x,y){for(let i=0;i<100;i++)confetti.push({x,y,vx:rand(-6,6),vy:rand(-9,-3),r:rand(2,6),c:`hsl(${rand(0,360)},80%,60%)`})}
+function tick(){
+ ctx.clearRect(0,0,cvs.width,cvs.height);
+ confetti.forEach((p,i)=>{p.vy+=g;p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+ if(p.y>innerHeight)confetti.splice(i,1)});
+ requestAnimationFrame(tick);
+}
+tick();
+addEventListener("click",e=>blast(e.clientX,e.clientY));
+document.getElementById("blastBtn").onclick=()=>blast(innerWidth/2,innerHeight/2);
+
+// Hearts
+const hearts=document.getElementById("hearts");
+setInterval(()=>{const h=document.createElement("span");h.className="heart";
+h.style.left=Math.random()*100+"vw";hearts.appendChild(h);
+setTimeout(()=>h.remove(),6000)},400);
+</script>
+</body>
+</html>
